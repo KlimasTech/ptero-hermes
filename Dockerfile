@@ -6,7 +6,8 @@ LABEL org.opencontainers.image.source="https://github.com/KlimasTech/ptero-herme
       org.opencontainers.image.description="Ubuntu 24.04 + Obsidian (noVNC) + Hermes Agent dla Pterodactyla" \
       org.opencontainers.image.licenses="MIT" \
       description="Ubuntu 24.04 + Obsidian (noVNC) + Hermes Agent for Pterodactyl" \
-      maintainer="kontakt@klimastech.eu.org" \n      net.unraid.docker.icon="https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/bootstrap-installer/src-tauri/icons/128x128@2x.png"
+      maintainer="kontakt@klimastech.eu.org" \
+      net.unraid.docker.icon="https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/bootstrap-installer/src-tauri/icons/128x128@2x.png"
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 \
     HOME=/home/container HERMES_HOME=/home/container/.hermes \
