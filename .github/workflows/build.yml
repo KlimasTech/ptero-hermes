@@ -1,0 +1,41 @@
+name: Build and push image
+
+on:
+  schedule:
+    - cron: "37 3 * * 1"   # co poniedzialek 03:37 UTC: swieze pakiety, Obsidian i Hermes Agent
+  push:
+    branches: [main]
+    paths: [Dockerfile, entrypoint.sh, .github/workflows/build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Zwolnij miejsce na dysku runnera (obraz ma kilka GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          pull: true        # zawsze swiezy ubuntu:24.04
+          no-cache: true    # zawsze swiezy apt, Obsidian (ARG) i Hermes Agent z main
+          tags: |
+            ghcr.io/klimastech/ptero-hermes:latest
+            ghcr.io/klimastech/ptero-hermes:${{ steps.meta.outputs.date }}

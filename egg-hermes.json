@@ -1,0 +1,122 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-18T16:00:00+01:00",
+  "name": "Hermes + Obsidian",
+  "author": "kontakt@klimastech.eu.org",
+  "description": "Ubuntu 24.04 + Obsidian (noVNC) + Hermes Dashboard + SSH. Wybierz 3 KOLEJNE alokacje: glowna (np. 5016) = Hermes Dashboard, +1 = Obsidian, +2 = SSH (klucz z SSH_PUBLIC_KEY). Zmienne portow sa opcjonalne. Obraz: ghcr.io/klimastech/ptero-hermes (przebudowywany co tydzien).",
+  "features": null,
+  "docker_images": {
+    "Hermes + Obsidian (GHCR)": "ghcr.io/klimastech/ptero-hermes:latest"
+  },
+  "file_denylist": [],
+  "startup": "/bin/bash /entrypoint.sh",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"HERMES+OBSIDIAN READY\"}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nmkdir -p /mnt/server/vault /mnt/server/.hermes /mnt/server/logs\nif [ ! -f /mnt/server/vault/Welcome.md ]; then\n  cat <<'EOF' > /mnt/server/vault/Welcome.md\n# Welcome to Obsidian + Hermes\n\n- Vault path inside container: `/home/container/vault`\n- Hermes config path: `/home/container/.hermes`\nEOF\nfi\necho 'Installation completed.'\n",
+      "container": "ubuntu:24.04",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Obsidian Port",
+      "description": "Opcjonalnie. Domyslnie glowna alokacja + 1. Musi byc alokacja serwera.",
+      "env_variable": "OBSIDIAN_PORT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|numeric|between:1024,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "SSH Port",
+      "description": "Opcjonalnie. Domyslnie glowna alokacja + 2. Musi byc alokacja serwera.",
+      "env_variable": "SSH_PORT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|numeric|between:1024,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "SSH Public Key",
+      "description": "Klucz publiczny (cala linia ssh-ed25519 ...). Logowanie tylko kluczem, uzytkownik pterodactyl.",
+      "env_variable": "SSH_PUBLIC_KEY",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:2000",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard User",
+      "description": "Login do Hermes Dashboard.",
+      "env_variable": "HERMES_DASHBOARD_USER",
+      "default_value": "admin",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:64",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Password",
+      "description": "Haslo do Hermes Dashboard.",
+      "env_variable": "HERMES_DASHBOARD_PASS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "VNC Password",
+      "description": "Haslo do noVNC/Obsidian.",
+      "env_variable": "VNC_PASSWORD",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:64",
+      "field_type": "text"
+    },
+    {
+      "name": "Screen Resolution",
+      "description": "Rozdzielczosc wirtualnego ekranu.",
+      "env_variable": "SCREEN_RES",
+      "default_value": "1920x1080x24",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "Start Hermes Gateway",
+      "description": "1 = uruchom Hermes Gateway w tle.",
+      "env_variable": "START_HERMES_GATEWAY",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:0,1",
+      "field_type": "text"
+    },
+    {
+      "name": "Public Host",
+      "description": "Host w linkach w konsoli.",
+      "env_variable": "PUBLIC_HOST",
+      "default_value": "localhost",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:255",
+      "field_type": "text"
+    }
+  ]
+}
