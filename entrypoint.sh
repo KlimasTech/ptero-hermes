@@ -121,6 +121,25 @@ openbox >/home/container/logs/openbox.log 2>&1 &
 PIDS+=($!)
 sleep 1
 
+# Puste hasla (np. serwer kupiony w sklepie bez uzupelnienia zmiennych) NIE moga zostawic dashboardu/VNC bez ochrony:
+# Hermes Dashboard odmawia startu na 0.0.0.0 bez hasla (kontener sie wtedy zamykal), a noVNC bylby otwarty dla calego internetu.
+# Generujemy losowe haslo, zapisujemy je w pliku (stale przy kolejnych startach) i wypisujemy w konsoli.
+CRED_FILE="${HERMES_HOME}/generated-credentials.txt"
+mkdir -p "$(dirname "$CRED_FILE")"
+ensure_secret() {
+  local name="$1" cur="${!1:-}" saved
+  [ -n "$cur" ] && return 0
+  saved="$(grep -s "^${name}=" "$CRED_FILE" | head -n1 | cut -d= -f2- || true)"
+  if [ -z "$saved" ]; then
+    saved="$(head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n' | head -c 16)"
+    echo "${name}=${saved}" >> "$CRED_FILE"; chmod 600 "$CRED_FILE" 2>/dev/null || true
+  fi
+  export "${name}=${saved}"
+  echo "[ENTRYPOINT] ${name} nie bylo ustawione - wygenerowano haslo: ${saved} (zapisane w ${CRED_FILE}; zmienisz je w zmiennych serwera)"
+}
+ensure_secret VNC_PASSWORD
+ensure_secret HERMES_DASHBOARD_PASS
+
 echo "[ENTRYPOINT] Starting x11vnc on localhost:${VNC_INTERNAL_PORT}..."
 VNC_AUTH_ARGS=("-nopw")
 if [ -n "${VNC_PASSWORD:-}" ]; then
